@@ -1,0 +1,12 @@
+{
+  "title": "JOJI — Khi tiếng cười hóa thành những bản tình ca buồn",
+  "language": "vi",
+  "description": "A cinematic Joji eMagazine for fans, presenting an editorial story in a continuous desktop scroll with immersive imagery and chapter navigation.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
