@@ -17,5 +17,212 @@
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
     <!-- figma:body-end -->
+    <!-- Background Music -->
+<audio id="background-music" loop preload="auto">
+  <source src="./background-music.mp3" type="audio/mpeg">
+</audio>
+
+<div id="music-player">
+
+  <button id="music-toggle" type="button" aria-pressed="false">
+    ♫ SOUND OFF
+  </button>
+
+  <div class="music-divider"></div>
+
+  <input
+    id="music-volume"
+    type="range"
+    min="0"
+    max="100"
+    value="25"
+    aria-label="Âm lượng nhạc nền"
+  >
+
+  <span id="volume-value">25%</span>
+
+</div>
+
+<style>
+  #music-player {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    background: rgba(15, 15, 15, 0.85);
+    color: #e5dfd6;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    border-radius: 50px;
+    backdrop-filter: blur(12px);
+    font-family: Arial, sans-serif;
+    transition: border-color 0.3s ease,
+                transform 0.3s ease;
+  }
+
+  #music-player:hover {
+    border-color: rgba(255, 255, 255, 0.6);
+    transform: translateY(-3px);
+  }
+
+  #music-toggle {
+    background: transparent;
+    border: none;
+    color: #e5dfd6;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+    padding: 4px;
+    white-space: nowrap;
+    transition: opacity 0.3s ease;
+  }
+
+  #music-toggle:hover {
+    opacity: 0.6;
+  }
+
+  .music-divider {
+    width: 1px;
+    height: 22px;
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  #music-volume {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 85px;
+    height: 3px;
+    border-radius: 10px;
+    background: linear-gradient(
+      to right,
+      #e5dfd6 25%,
+      #555555 25%
+    );
+    cursor: pointer;
+    margin: 0;
+  }
+
+  #music-volume::-webkit-slider-thumb {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 10px;
+    height: 10px;
+    background: #e5dfd6;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+  }
+
+  #music-volume::-moz-range-thumb {
+    width: 10px;
+    height: 10px;
+    background: #e5dfd6;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  #music-volume:hover::-webkit-slider-thumb {
+    transform: scale(1.4);
+  }
+
+  #volume-value {
+    font-size: 10px;
+    min-width: 30px;
+    text-align: right;
+    color: #b8b3aa;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+
+<script>
+  (() => {
+    const music = document.getElementById('background-music');
+    const musicButton = document.getElementById('music-toggle');
+    const volumeSlider = document.getElementById('music-volume');
+    const volumeValue = document.getElementById('volume-value');
+
+    music.volume = 0.25;
+    volumeSlider.value = 25;
+
+    let autoStartAllowed = true;
+
+    function updateMusicButton() {
+      musicButton.textContent = music.paused
+        ? '♫ SOUND OFF'
+        : '♫ SOUND ON';
+
+      musicButton.setAttribute(
+        'aria-pressed',
+        String(!music.paused)
+      );
+    }
+
+    function updateVolume() {
+      const volume = Number(volumeSlider.value);
+
+      music.volume = volume / 100;
+      volumeValue.textContent = volume + '%';
+
+      volumeSlider.style.background =
+        `linear-gradient(
+          to right,
+          #e5dfd6 ${volume}%,
+          #555555 ${volume}%
+        )`;
+    }
+
+    function removeAutoStart() {
+      document.removeEventListener('click', startMusic);
+      document.removeEventListener('keydown', startMusic);
+    }
+
+    async function startMusic(event) {
+      if (!autoStartAllowed) return;
+
+      if (event && musicButton.contains(event.target)) {
+        return;
+      }
+
+      try {
+        await music.play();
+        removeAutoStart();
+      } catch (error) {
+        // Chờ tương tác nếu autoplay bị chặn
+      }
+    }
+
+    volumeSlider.addEventListener('input', updateVolume);
+
+    music.addEventListener('play', updateMusicButton);
+    music.addEventListener('pause', updateMusicButton);
+
+    musicButton.addEventListener('click', async () => {
+      autoStartAllowed = false;
+      removeAutoStart();
+
+      if (music.paused) {
+        try {
+          await music.play();
+        } catch (error) {
+          console.error(error);
+        }
+      } else {
+        music.pause();
+      }
+    });
+
+    updateVolume();
+    updateMusicButton();
+
+    document.addEventListener('click', startMusic);
+    document.addEventListener('keydown', startMusic);
+
+    startMusic();
+  })();
+</script>
   </body>
 </html>
